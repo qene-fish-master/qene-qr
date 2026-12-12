@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>青魚條碼：掃描與產生</title>
+<meta name="claude:search" content="青魚條碼：用手機相機或相片掃描 QR Code，掃描時有衛星連線風格的引導動畫與鎖定框；也能產生文字、網址、Wi-Fi、電話、Email 的 QR Code 並下載 PNG 或 SVG。有獨立的設定頁與環境診斷，支援深色與淺色模式。">
+<style>
+:root{--bg:#eef2f7;--pn:#fff;--ink:#16202c;--mute:#5d6b7e;--line:#d5dde8;--acc:#0b8f70;--accink:#fff;--warn:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1016;--pn:#141c26;--ink:#e8eef6;--mute:#8696aa;--line:#243142;--acc:#22d3a6;--accink:#04130f;--warn:#ff8a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1016;--pn:#141c26;--ink:#e8eef6;--mute:#8696aa;--line:#243142;--acc:#22d3a6;--accink:#04130f;--warn:#ff8a6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:14px 16px}
+h1{margin:0;font-size:22px}h2{margin:18px 0 8px;font-size:16px}h3{margin:18px 0 4px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+.mute{color:var(--mute);font-size:13px}.err{color:var(--warn);font-size:13px;min-height:1.4em;margin:6px 0}.hide{display:none!important}
+button,.btn{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--acc);color:var(--accink);cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}
+button.g,.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}.g.on{border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pn);color:var(--ink);font:inherit;margin:4px 0 10px}
+textarea{resize:vertical}label{display:block;font-size:14px}
+.card{background:var(--pn);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.rt{word-break:break-all;white-space:pre-wrap;margin:6px 0 10px;font-size:15px}
+.hi{display:block;width:100%;text-align:left;background:var(--pn);color:var(--ink);border:1px solid var(--line);border-radius:12px;margin:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi small{display:block;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--pn);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tabs a{flex:1;text-align:center;padding:10px 0 8px;color:var(--mute);text-decoration:none;font-size:12px}.tabs a b{display:block;font-size:20px;line-height:1.2}.tabs a.on{color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chip{padding:6px 12px;border-radius:99px}
+.cam{position:relative;overflow:hidden;border-radius:20px;background:#000;aspect-ratio:3/4;width:min(100%,calc(62vh*.75));width:min(100%,calc(62svh*.75));margin:8px auto;color:#fff}
+.cam video,.cam img,.cam #dq,.cam .idle{display:none}
+.cam video,.cam img,.cam #ov,.hud,.cam .idle{position:absolute;top:0;left:0;width:100%;height:100%}
+.cam video{object-fit:cover}.cam img{object-fit:contain}
+.cam[data-m=live] video,.cam[data-m=photo] img,.cam[data-m=demo] #dq{display:block}.cam[data-m=idle] .idle{display:flex}
+.cam[data-m=demo]{background:radial-gradient(circle at 50% 40%,#2b3644,#0b1016)}
+.cam[data-m=idle] .hud,.cam.noguide .hud{display:none}
+.idle{flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#1b2a3a,#0b1016)}.idle span{font-size:48px}
+.hud{pointer-events:none;background:radial-gradient(circle,transparent 40%,rgba(0,0,0,.55) 78%)}
+.hud svg{position:absolute;left:50%;top:50%;width:min(76%,300px);aspect-ratio:1;transform:translate(-50%,-50%);fill:none;stroke-width:3;overflow:visible}
+.hud circle{transform-box:fill-box;transform-origin:center}
+.hud .r0{stroke:rgba(255,255,255,.5);stroke-dasharray:2 7;stroke-linecap:round;animation:hs 16s linear infinite}
+.hud .r1{stroke:#22d3a6;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transition:stroke-dashoffset .6s}
+.hud .r2{stroke:rgba(255,255,255,.75);stroke-width:2}.hud[data-s=s] .r2{animation:hp 2s ease-in-out infinite}.hud[data-s=k] .r2{stroke:#22d3a6;animation:pg .9s ease-out}
+.hud .ar{fill:#ffb020;stroke:#7a4a00;stroke-width:1;filter:drop-shadow(0 0 5px rgba(255,176,32,.9));transform-box:view-box;transform-origin:50% 50%;opacity:0;transition:opacity .3s,transform .5s}.hud[data-s=n] .ar{opacity:1}
+.hud .dot{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ffb020;box-shadow:0 0 14px 5px rgba(255,176,32,.85);opacity:0;transition:left 1s,top 1s,opacity .3s}
+.hud[data-s=n] .dot,.hud[data-s=k] .dot{opacity:1}.hud[data-s=k] .dot{background:#22d3a6;box-shadow:0 0 18px 6px rgba(34,211,166,.8)}
+.hud .sweep{position:absolute;left:8%;right:8%;top:10%;height:3px;background:linear-gradient(90deg,transparent,#22d3a6,transparent);box-shadow:0 0 14px #22d3a6;animation:sw 2.2s ease-in-out infinite alternate;transition:opacity .3s}.hud:not([data-s=s]) .sweep{opacity:0}
+.hud .cn{position:absolute;width:28px;height:28px;border:3px solid rgba(255,255,255,.85)}.cn.a{left:14px;top:14px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.cn.b{right:14px;top:14px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}.cn.c{left:14px;bottom:14px;border-right:0;border-top:0;border-radius:0 0 0 10px}.cn.d{right:14px;bottom:14px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.hud .st{position:absolute;bottom:18px;left:12px;right:12px;text-align:center;text-shadow:0 1px 4px #000}.hud .st b{display:block;font-size:18px}.hud .st span{font-size:12px;opacity:.92}
+#dq{position:absolute;left:50%;top:50%;width:34%;height:auto;border-radius:4px;transform:translate(-50%,-50%);opacity:0;transition:left 1.2s,top 1.2s,transform 1.2s,opacity .6s;image-rendering:pixelated}
+/* 實際掃描時圓點要即時跟著 QR 移動 */
+.hud .xy{position:absolute;left:50%;top:22px;transform:translateX(-50%);padding:4px 12px;border-radius:14px;background:rgba(0,0,0,.55);color:#ffd27a;font:600 11px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre;text-align:center;display:none;text-shadow:none}
+.cam[data-m=live] .hud .ar{transition:opacity .2s}
+.cam[data-m=live] .hud .dot{transition:opacity .3s}.cam[data-m=live] .hud .r1{transition:stroke-dashoffset .2s}
+.hud .ar line{stroke:#ffb020;stroke-width:2;stroke-dasharray:2.5 4.5;stroke-linecap:round;fill:none;animation:af .7s linear infinite}
+@keyframes af{to{stroke-dashoffset:-14}}
+@keyframes hs{to{transform:rotate(360deg)}}@keyframes hp{50%{stroke:rgba(255,255,255,.25)}}@keyframes sw{to{top:90%}}@keyframes pg{from{stroke-width:2}50%{stroke-width:9}to{stroke-width:2}}
+@media(prefers-reduced-motion:reduce){.hud .ar line,.hud .r0,.hud .r2,.hud .sweep{animation:none!important}.hud .dot,#dq{transition:none}}
+#qc{display:block;margin:8px auto;width:min(100%,320px);height:auto;border-radius:10px;border:1px solid var(--line);image-rendering:pixelated}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}.srow label{flex:1}.srow select{width:48%;margin:0}.srow input[type=range]{width:46%}.srow input[type=color]{width:48px;height:32px;border:0;padding:0;background:none}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw:checked{background:var(--acc)}.sw:checked::after{left:21px}
+.dg{display:flex;gap:8px;margin:6px 0;font-size:14px}.dg i{font-style:normal;width:1.4em;flex:none}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;margin:2px 0 6px}.brand span{font-size:22px}
+.disc{font-size:13px;line-height:1.7;color:var(--mute)}.disc h3{color:var(--ink);margin:0 0 6px;font-size:15px}.disc ol{margin:0;padding-left:1.3em}.disc li{margin:4px 0}
+details.disc summary{cursor:pointer;text-align:center;font-size:12px}details.disc[open] summary{margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;font-size:14px}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><span>🐟</span>青魚條碼</div>
+<section id="v-scan">
+ <h1>掃描 QR Code</h1>
+ <div class="cam" id="cam" data-m="idle">
+  <video id="vid" playsinline muted autoplay></video><img id="pimg" alt="選取的相片"><canvas id="dq" width="10" height="10"></canvas><canvas id="ov"></canvas>
+  <div class="idle"><span>📡</span><b>準備掃描</b><small>按下「開始掃描」，或選一張相片</small></div>
+ </div>
+ <p class="mute" id="diag" style="text-align:center;margin:0"></p>
+ <div class="row" style="justify-content:center"><button id="go">開始掃描</button><button class="g hide" id="stop">停止</button><button class="g hide" id="torch">🔦 手電筒</button><button class="g" id="flip">切換鏡頭</button></div>
+ <div class="row" style="justify-content:center"><button class="g" id="photo">🖼 選相片／拍照掃描</button><button class="g" id="demo">▶ 動畫示範</button><input type="file" accept="image/*" id="pf" class="hide"></div>
+ <p class="err" id="err" role="alert"></p>
+ <div class="card hide" id="res"><div class="mute" id="rk"></div><div class="rt" id="rt"></div><div class="row" id="ra" style="margin:0"></div></div>
+ <h2>掃描紀錄 <button class="g" id="hclr" style="padding:2px 10px;font-size:12px">清除</button></h2><div id="hist"></div>
+<details class="disc card"><summary>免責聲明（點開查看）</summary><ol><li><b>僅供一般用途。</b>青魚條碼不保證掃描結果完全正確、完整，或適用於任何特定目的。</li><li><b>內容來自第三方。</b>QR Code 裡的網址、Wi-Fi 設定、電話、名片等內容並非由本工具提供，也不經過審查。開啟連結、連線或撥號前，請自行確認來源；遇到釣魚、詐騙或惡意網站，風險由使用者自行承擔。</li><li><b>隱私。</b>相機畫面與掃描內容只在你的裝置上處理，不會由本頁上傳。掃描紀錄與設定儲存在此裝置的瀏覽器中，可隨時清除。首次掃描時，瀏覽器可能會從網路載入解碼元件（jsQR）。</li><li><b>自行驗證。</b>產生的 QR Code 用於印刷、付款、票券或其他重要用途前，請先實際測試可以正常讀取。</li><li><b>介面效果。</b>「搜尋中」「對準中」「已連線」等引導畫面與示範動畫僅為視覺效果，不代表任何網路、裝置或帳號連線。</li><li><b>責任限制。</b>在法律允許的範圍內，因使用或無法使用本工具所造成的任何直接或間接損失，青魚條碼及其作者不負賠償責任。繼續使用即表示你已閱讀並同意以上內容。</li></ol></details>
+</section>
+<section id="v-make" class="hide">
+ <h1>產生 QR Code</h1>
+ <div class="chips" id="chips"></div><div id="fields"></div>
+ <p class="mute" id="gsum"></p><p class="err" id="gerr"></p>
+ <div class="empty" id="mk-empty">輸入內容後，QR Code 會即時出現在這裡</div>
+ <canvas id="qc" class="hide"></canvas>
+ <div class="row" style="justify-content:center"><button class="mkbtn" id="dl" disabled>下載 PNG</button><button class="g mkbtn" id="dsvg" disabled>下載 SVG</button><button class="g mkbtn" id="shr" disabled>分享</button><button class="g mkbtn" id="cpi" disabled>複製圖片</button></div>
+ <p class="mute" style="text-align:center">顏色、大小、容錯等級請到「設定」調整。</p>
+</section>
+<section id="v-prefs" class="hide">
+ <h1>設定</h1><p class="mute" style="margin:0">設定會自動存在這台裝置。</p>
+ <div id="setbox"></div>
+ <h3>示範與資料</h3>
+ <div class="row"><button class="g" id="demo2">▶ 掃描動畫示範</button><button class="g" id="hclr2">清除掃描紀錄</button><button class="g" id="rst">重置所有設定</button></div>
+ <h3>環境診斷（掃不到時先看這裡）</h3><div id="diagbox"></div>
+ <div class="disc card"><h3>免責聲明</h3><ol><li><b>僅供一般用途。</b>青魚條碼不保證掃描結果完全正確、完整，或適用於任何特定目的。</li><li><b>內容來自第三方。</b>QR Code 裡的網址、Wi-Fi 設定、電話、名片等內容並非由本工具提供，也不經過審查。開啟連結、連線或撥號前，請自行確認來源；遇到釣魚、詐騙或惡意網站，風險由使用者自行承擔。</li><li><b>隱私。</b>相機畫面與掃描內容只在你的裝置上處理，不會由本頁上傳。掃描紀錄與設定儲存在此裝置的瀏覽器中，可隨時清除。首次掃描時，瀏覽器可能會從網路載入解碼元件（jsQR）。</li><li><b>自行驗證。</b>產生的 QR Code 用於印刷、付款、票券或其他重要用途前，請先實際測試可以正常讀取。</li><li><b>介面效果。</b>「搜尋中」「對準中」「已連線」等引導畫面與示範動畫僅為視覺效果，不代表任何網路、裝置或帳號連線。</li><li><b>責任限制。</b>在法律允許的範圍內，因使用或無法使用本工具所造成的任何直接或間接損失，青魚條碼及其作者不負賠償責任。繼續使用即表示你已閱讀並同意以上內容。</li></ol></div>
+</section>
+</main>
+<nav class="tabs"><a href="#scan" id="t-scan"><b>📷</b>掃描</a><a href="#make" id="t-make"><b>▦</b>產生</a><a href="#prefs" id="t-prefs"><b>⚙</b>設定</a></nav>
+<div id="toast" role="status"></div>
+<noscript><p style="padding:16px">此頁需要啟用 JavaScript。</p></noscript>
+<script>
+const QRCodeLib=(function(){const defs={},cache={};function req(n){n=n.replace(/^\.\//,"").replace(/\.js$/,"");if(cache[n])return cache[n].exports;const m={exports:{}};cache[n]=m;defs[n](m,m.exports,req);return m.exports}
+defs["QR8bitByte"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+function QR8bitByte(data) {
+this.mode = QRMode.MODE_8BIT_BYTE;
+this.data = data;
+}
+QR8bitByte.prototype = {
+getLength : function() {
+return this.data.length;
+},
+write : function(buffer) {
+for (var i = 0; i < this.data.length; i++) {
+buffer.put(this.data.charCodeAt(i), 8);
+}
+}
+};
+module.exports = QR8bitByte;
+};
+defs["QRBitBuffer"]=function(module,exports,require){
+function QRBitBuffer() {
+this.buffer = [];
+this.length = 0;
+}
+QRBitBuffer.prototype = {
+get : function(index) {
+var bufIndex = Math.floor(index / 8);
+return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+},
+put : function(num, length) {
+for (var i = 0; i < length; i++) {
+this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+}
+},
+getLengthInBits : function() {
+return this.length;
+},
+putBit : function(bit) {
+var bufIndex = Math.floor(this.length / 8);
+if (this.buffer.length <= bufIndex) {
+this.buffer.push(0);
+}
+if (bit) {
+this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+}
+this.length++;
+}
+};
+module.exports = QRBitBuffer;
+};
+defs["QRErrorCorrectLevel"]=function(module,exports,require){
+module.exports = {
+L : 1,
+M : 0,
+Q : 3,
+H : 2
+};
+};
+defs["QRMaskPattern"]=function(module,exports,require){
+module.exports = {
+PATTERN000 : 0,
+PATTERN001 : 1,
+PATTERN010 : 2,
+PATTERN011 : 3,
+PATTERN100 : 4,
+PATTERN101 : 5,
+PATTERN110 : 6,
+PATTERN111 : 7
+};
+};
+defs["QRMath"]=function(module,exports,require){
+var QRMath = {
+glog : function(n) {
+if (n < 1) {
+throw new Error("glog(" + n + ")");
+}
+return QRMath.LOG_TABLE[n];
+},
+gexp : function(n) {
+while (n < 0) {
+n += 255;
+}
+while (n >= 256) {
+n -= 255;
+}
+return QRMath.EXP_TABLE[n];
+},
+EXP_TABLE : new Array(256),
+LOG_TABLE : new Array(256)
+};
+for (var i = 0; i < 8; i++) {
+QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+^ QRMath.EXP_TABLE[i - 5]
+^ QRMath.EXP_TABLE[i - 6]
+^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+module.exports = QRMath;
+};
+defs["QRMode"]=function(module,exports,require){
+module.exports = {
+MODE_NUMBER :       1 << 0,
+MODE_ALPHA_NUM :    1 << 1,
+MODE_8BIT_BYTE :    1 << 2,
+MODE_KANJI :        1 << 3
+};
+};
+defs["QRPolynomial"]=function(module,exports,require){
+var QRMath = require('./QRMath');
+function QRPolynomial(num, shift) {
+if (num.length === undefined) {
+throw new Error(num.length + "/" + shift);
+}
+var offset = 0;
+while (offset < num.length && num[offset] === 0) {
+offset++;
+}
+this.num = new Array(num.length - offset + shift);
+for (var i = 0; i < num.length - offset; i++) {
+this.num[i] = num[i + offset];
+}
+}
+QRPolynomial.prototype = {
+get : function(index) {
+return this.num[index];
+},
+getLength : function() {
+return this.num.length;
+},
+multiply : function(e) {
+var num = new Array(this.getLength() + e.getLength() - 1);
+for (var i = 0; i < this.getLength(); i++) {
+for (var j = 0; j < e.getLength(); j++) {
+num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+}
+}
+return new QRPolynomial(num, 0);
+},
+mod : function(e) {
+if (this.getLength() - e.getLength() < 0) {
+return this;
+}
+var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+var num = new Array(this.getLength() );
+for (var i = 0; i < this.getLength(); i++) {
+num[i] = this.get(i);
+}
+for (var x = 0; x < e.getLength(); x++) {
+num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+}
+return new QRPolynomial(num, 0).mod(e);
+}
+};
+module.exports = QRPolynomial;
+};
+defs["QRRSBlock"]=function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+function QRRSBlock(totalCount, dataCount) {
+this.totalCount = totalCount;
+this.dataCount  = dataCount;
+}
+QRRSBlock.RS_BLOCK_TABLE = [
+[1, 26, 19],
+[1, 26, 16],
+[1, 26, 13],
+[1, 26, 9],
+[1, 44, 34],
+[1, 44, 28],
+[1, 44, 22],
+[1, 44, 16],
+[1, 70, 55],
+[1, 70, 44],
+[2, 35, 17],
+[2, 35, 13],
+[1, 100, 80],
+[2, 50, 32],
+[2, 50, 24],
+[4, 25, 9],
+[1, 134, 108],
+[2, 67, 43],
+[2, 33, 15, 2, 34, 16],
+[2, 33, 11, 2, 34, 12],
+[2, 86, 68],
+[4, 43, 27],
+[4, 43, 19],
+[4, 43, 15],
+[2, 98, 78],
+[4, 49, 31],
+[2, 32, 14, 4, 33, 15],
+[4, 39, 13, 1, 40, 14],
+[2, 121, 97],
+[2, 60, 38, 2, 61, 39],
+[4, 40, 18, 2, 41, 19],
+[4, 40, 14, 2, 41, 15],
+[2, 146, 116],
+[3, 58, 36, 2, 59, 37],
+[4, 36, 16, 4, 37, 17],
+[4, 36, 12, 4, 37, 13],
+[2, 86, 68, 2, 87, 69],
+[4, 69, 43, 1, 70, 44],
+[6, 43, 19, 2, 44, 20],
+[6, 43, 15, 2, 44, 16],
+[4, 101, 81],
+[1, 80, 50, 4, 81, 51],
+[4, 50, 22, 4, 51, 23],
+[3, 36, 12, 8, 37, 13],
+[2, 116, 92, 2, 117, 93],
+[6, 58, 36, 2, 59, 37],
+[4, 46, 20, 6, 47, 21],
+[7, 42, 14, 4, 43, 15],
+[4, 133, 107],
+[8, 59, 37, 1, 60, 38],
+[8, 44, 20, 4, 45, 21],
+[12, 33, 11, 4, 34, 12],
+[3, 145, 115, 1, 146, 116],
+[4, 64, 40, 5, 65, 41],
+[11, 36, 16, 5, 37, 17],
+[11, 36, 12, 5, 37, 13],
+[5, 109, 87, 1, 110, 88],
+[5, 65, 41, 5, 66, 42],
+[5, 54, 24, 7, 55, 25],
+[11, 36, 12],
+[5, 122, 98, 1, 123, 99],
+[7, 73, 45, 3, 74, 46],
+[15, 43, 19, 2, 44, 20],
+[3, 45, 15, 13, 46, 16],
+[1, 135, 107, 5, 136, 108],
+[10, 74, 46, 1, 75, 47],
+[1, 50, 22, 15, 51, 23],
+[2, 42, 14, 17, 43, 15],
+[5, 150, 120, 1, 151, 121],
+[9, 69, 43, 4, 70, 44],
+[17, 50, 22, 1, 51, 23],
+[2, 42, 14, 19, 43, 15],
+[3, 141, 113, 4, 142, 114],
+[3, 70, 44, 11, 71, 45],
+[17, 47, 21, 4, 48, 22],
+[9, 39, 13, 16, 40, 14],
+[3, 135, 107, 5, 136, 108],
+[3, 67, 41, 13, 68, 42],
+[15, 54, 24, 5, 55, 25],
+[15, 43, 15, 10, 44, 16],
+[4, 144, 116, 4, 145, 117],
+[17, 68, 42],
+[17, 50, 22, 6, 51, 23],
+[19, 46, 16, 6, 47, 17],
+[2, 139, 111, 7, 140, 112],
+[17, 74, 46],
+[7, 54, 24, 16, 55, 25],
+[34, 37, 13],
+[4, 151, 121, 5, 152, 122],
+[4, 75, 47, 14, 76, 48],
+[11, 54, 24, 14, 55, 25],
+[16, 45, 15, 14, 46, 16],
+[6, 147, 117, 4, 148, 118],
+[6, 73, 45, 14, 74, 46],
+[11, 54, 24, 16, 55, 25],
+[30, 46, 16, 2, 47, 17],
+[8, 132, 106, 4, 133, 107],
+[8, 75, 47, 13, 76, 48],
+[7, 54, 24, 22, 55, 25],
+[22, 45, 15, 13, 46, 16],
+[10, 142, 114, 2, 143, 115],
+[19, 74, 46, 4, 75, 47],
+[28, 50, 22, 6, 51, 23],
+[33, 46, 16, 4, 47, 17],
+[8, 152, 122, 4, 153, 123],
+[22, 73, 45, 3, 74, 46],
+[8, 53, 23, 26, 54, 24],
+[12, 45, 15, 28, 46, 16],
+[3, 147, 117, 10, 148, 118],
+[3, 73, 45, 23, 74, 46],
+[4, 54, 24, 31, 55, 25],
+[11, 45, 15, 31, 46, 16],
+[7, 146, 116, 7, 147, 117],
+[21, 73, 45, 7, 74, 46],
+[1, 53, 23, 37, 54, 24],
+[19, 45, 15, 26, 46, 16],
+[5, 145, 115, 10, 146, 116],
+[19, 75, 47, 10, 76, 48],
+[15, 54, 24, 25, 55, 25],
+[23, 45, 15, 25, 46, 16],
+[13, 145, 115, 3, 146, 116],
+[2, 74, 46, 29, 75, 47],
+[42, 54, 24, 1, 55, 25],
+[23, 45, 15, 28, 46, 16],
+[17, 145, 115],
+[10, 74, 46, 23, 75, 47],
+[10, 54, 24, 35, 55, 25],
+[19, 45, 15, 35, 46, 16],
+[17, 145, 115, 1, 146, 116],
+[14, 74, 46, 21, 75, 47],
+[29, 54, 24, 19, 55, 25],
+[11, 45, 15, 46, 46, 16],
+[13, 145, 115, 6, 146, 116],
+[14, 74, 46, 23, 75, 47],
+[44, 54, 24, 7, 55, 25],
+[59, 46, 16, 1, 47, 17],
+[12, 151, 121, 7, 152, 122],
+[12, 75, 47, 26, 76, 48],
+[39, 54, 24, 14, 55, 25],
+[22, 45, 15, 41, 46, 16],
+[6, 151, 121, 14, 152, 122],
+[6, 75, 47, 34, 76, 48],
+[46, 54, 24, 10, 55, 25],
+[2, 45, 15, 64, 46, 16],
+[17, 152, 122, 4, 153, 123],
+[29, 74, 46, 14, 75, 47],
+[49, 54, 24, 10, 55, 25],
+[24, 45, 15, 46, 46, 16],
+[4, 152, 122, 18, 153, 123],
+[13, 74, 46, 32, 75, 47],
+[48, 54, 24, 14, 55, 25],
+[42, 45, 15, 32, 46, 16],
+[20, 147, 117, 4, 148, 118],
+[40, 75, 47, 7, 76, 48],
+[43, 54, 24, 22, 55, 25],
+[10, 45, 15, 67, 46, 16],
+[19, 148, 118, 6, 149, 119],
+[18, 75, 47, 31, 76, 48],
+[34, 54, 24, 34, 55, 25],
+[20, 45, 15, 61, 46, 16]
+];
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+if (rsBlock === undefined) {
+throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+}
+var length = rsBlock.length / 3;
+var list = [];
+for (var i = 0; i < length; i++) {
+var count = rsBlock[i * 3 + 0];
+var totalCount = rsBlock[i * 3 + 1];
+var dataCount  = rsBlock[i * 3 + 2];
+for (var j = 0; j < count; j++) {
+list.push(new QRRSBlock(totalCount, dataCount) );
+}
+}
+return list;
+};
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+switch(errorCorrectLevel) {
+case QRErrorCorrectLevel.L :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+case QRErrorCorrectLevel.M :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+case QRErrorCorrectLevel.Q :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+case QRErrorCorrectLevel.H :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+default :
+return undefined;
+}
+};
+module.exports = QRRSBlock;
+};
+defs["QRUtil"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+var QRUtil = {
+PATTERN_POSITION_TABLE : [
+[],
+[6, 18],
+[6, 22],
+[6, 26],
+[6, 30],
+[6, 34],
+[6, 22, 38],
+[6, 24, 42],
+[6, 26, 46],
+[6, 28, 50],
+[6, 30, 54],
+[6, 32, 58],
+[6, 34, 62],
+[6, 26, 46, 66],
+[6, 26, 48, 70],
+[6, 26, 50, 74],
+[6, 30, 54, 78],
+[6, 30, 56, 82],
+[6, 30, 58, 86],
+[6, 34, 62, 90],
+[6, 28, 50, 72, 94],
+[6, 26, 50, 74, 98],
+[6, 30, 54, 78, 102],
+[6, 28, 54, 80, 106],
+[6, 32, 58, 84, 110],
+[6, 30, 58, 86, 114],
+[6, 34, 62, 90, 118],
+[6, 26, 50, 74, 98, 122],
+[6, 30, 54, 78, 102, 126],
+[6, 26, 52, 78, 104, 130],
+[6, 30, 56, 82, 108, 134],
+[6, 34, 60, 86, 112, 138],
+[6, 30, 58, 86, 114, 142],
+[6, 34, 62, 90, 118, 146],
+[6, 30, 54, 78, 102, 126, 150],
+[6, 24, 50, 76, 102, 128, 154],
+[6, 28, 54, 80, 106, 132, 158],
+[6, 32, 58, 84, 110, 136, 162],
+[6, 26, 54, 82, 110, 138, 166],
+[6, 30, 58, 86, 114, 142, 170]
+],
+G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+getBCHTypeInfo : function(data) {
+var d = data << 10;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );
+}
+return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+},
+getBCHTypeNumber : function(data) {
+var d = data << 12;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );
+}
+return (data << 12) | d;
+},
+getBCHDigit : function(data) {
+var digit = 0;
+while (data !== 0) {
+digit++;
+data >>>= 1;
+}
+return digit;
+},
+getPatternPosition : function(typeNumber) {
+return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+},
+getMask : function(maskPattern, i, j) {
+switch (maskPattern) {
+case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+default :
+throw new Error("bad maskPattern:" + maskPattern);
+}
+},
+getErrorCorrectPolynomial : function(errorCorrectLength) {
+var a = new QRPolynomial([1], 0);
+for (var i = 0; i < errorCorrectLength; i++) {
+a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+}
+return a;
+},
+getLengthInBits : function(mode, type) {
+if (1 <= type && type < 10) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 10;
+case QRMode.MODE_ALPHA_NUM  : return 9;
+case QRMode.MODE_8BIT_BYTE  : return 8;
+case QRMode.MODE_KANJI      : return 8;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 27) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 12;
+case QRMode.MODE_ALPHA_NUM  : return 11;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 10;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 41) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 14;
+case QRMode.MODE_ALPHA_NUM  : return 13;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 12;
+default :
+throw new Error("mode:" + mode);
+}
+} else {
+throw new Error("type:" + type);
+}
+},
+getLostPoint : function(qrCode) {
+var moduleCount = qrCode.getModuleCount();
+var lostPoint = 0;
+var row = 0;
+var col = 0;
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount; col++) {
+var sameCount = 0;
+var dark = qrCode.isDark(row, col);
+for (var r = -1; r <= 1; r++) {
+if (row + r < 0 || moduleCount <= row + r) {
+continue;
+}
+for (var c = -1; c <= 1; c++) {
+if (col + c < 0 || moduleCount <= col + c) {
+continue;
+}
+if (r === 0 && c === 0) {
+continue;
+}
+if (dark === qrCode.isDark(row + r, col + c) ) {
+sameCount++;
+}
+}
+}
+if (sameCount > 5) {
+lostPoint += (3 + sameCount - 5);
+}
+}
+}
+for (row = 0; row < moduleCount - 1; row++) {
+for (col = 0; col < moduleCount - 1; col++) {
+var count = 0;
+if (qrCode.isDark(row,     col    ) ) count++;
+if (qrCode.isDark(row + 1, col    ) ) count++;
+if (qrCode.isDark(row,     col + 1) ) count++;
+if (qrCode.isDark(row + 1, col + 1) ) count++;
+if (count === 0 || count === 4) {
+lostPoint += 3;
+}
+}
+}
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount - 6; col++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row, col + 1) &&
+qrCode.isDark(row, col + 2) &&
+qrCode.isDark(row, col + 3) &&
+qrCode.isDark(row, col + 4) &&
+!qrCode.isDark(row, col + 5) &&
+qrCode.isDark(row, col + 6) ) {
+lostPoint += 40;
+}
+}
+}
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount - 6; row++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row + 1, col) &&
+qrCode.isDark(row + 2, col) &&
+qrCode.isDark(row + 3, col) &&
+qrCode.isDark(row + 4, col) &&
+!qrCode.isDark(row + 5, col) &&
+qrCode.isDark(row + 6, col) ) {
+lostPoint += 40;
+}
+}
+}
+var darkCount = 0;
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount; row++) {
+if (qrCode.isDark(row, col) ) {
+darkCount++;
+}
+}
+}
+var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+lostPoint += ratio * 10;
+return lostPoint;
+}
+};
+module.exports = QRUtil;
+};
+defs["index"]=function(module,exports,require){
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+function QRCode(typeNumber, errorCorrectLevel) {
+this.typeNumber = typeNumber;
+this.errorCorrectLevel = errorCorrectLevel;
+this.modules = null;
+this.moduleCount = 0;
+this.dataCache = null;
+this.dataList = [];
+}
+QRCode.prototype = {
+addData : function(data) {
+var newData = new QR8bitByte(data);
+this.dataList.push(newData);
+this.dataCache = null;
+},
+isDark : function(row, col) {
+if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+throw new Error(row + "," + col);
+}
+return this.modules[row][col];
+},
+getModuleCount : function() {
+return this.moduleCount;
+},
+make : function() {
+if (this.typeNumber < 1 ){
+var typeNumber = 1;
+for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+var buffer = new QRBitBuffer();
+var totalDataCount = 0;
+for (var i = 0; i < rsBlocks.length; i++) {
+totalDataCount += rsBlocks[i].dataCount;
+}
+for (var x = 0; x < this.dataList.length; x++) {
+var data = this.dataList[x];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+if (buffer.getLengthInBits() <= totalDataCount * 8)
+break;
+}
+this.typeNumber = typeNumber;
+}
+this.makeImpl(false, this.getBestMaskPattern() );
+},
+makeImpl : function(test, maskPattern) {
+this.moduleCount = this.typeNumber * 4 + 17;
+this.modules = new Array(this.moduleCount);
+for (var row = 0; row < this.moduleCount; row++) {
+this.modules[row] = new Array(this.moduleCount);
+for (var col = 0; col < this.moduleCount; col++) {
+this.modules[row][col] = null;//(col + row) % 3;
+}
+}
+this.setupPositionProbePattern(0, 0);
+this.setupPositionProbePattern(this.moduleCount - 7, 0);
+this.setupPositionProbePattern(0, this.moduleCount - 7);
+this.setupPositionAdjustPattern();
+this.setupTimingPattern();
+this.setupTypeInfo(test, maskPattern);
+if (this.typeNumber >= 7) {
+this.setupTypeNumber(test);
+}
+if (this.dataCache === null) {
+this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+}
+this.mapData(this.dataCache, maskPattern);
+},
+setupPositionProbePattern : function(row, col)  {
+for (var r = -1; r <= 7; r++) {
+if (row + r <= -1 || this.moduleCount <= row + r) continue;
+for (var c = -1; c <= 7; c++) {
+if (col + c <= -1 || this.moduleCount <= col + c) continue;
+if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) ||
+(0 <= c && c <= 6 && (r === 0 || r === 6) ) ||
+(2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+},
+getBestMaskPattern : function() {
+var minLostPoint = 0;
+var pattern = 0;
+for (var i = 0; i < 8; i++) {
+this.makeImpl(true, i);
+var lostPoint = QRUtil.getLostPoint(this);
+if (i === 0 || minLostPoint >  lostPoint) {
+minLostPoint = lostPoint;
+pattern = i;
+}
+}
+return pattern;
+},
+createMovieClip : function(target_mc, instance_name, depth) {
+var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+var cs = 1;
+this.make();
+for (var row = 0; row < this.modules.length; row++) {
+var y = row * cs;
+for (var col = 0; col < this.modules[row].length; col++) {
+var x = col * cs;
+var dark = this.modules[row][col];
+if (dark) {
+qr_mc.beginFill(0, 100);
+qr_mc.moveTo(x, y);
+qr_mc.lineTo(x + cs, y);
+qr_mc.lineTo(x + cs, y + cs);
+qr_mc.lineTo(x, y + cs);
+qr_mc.endFill();
+}
+}
+}
+return qr_mc;
+},
+setupTimingPattern : function() {
+for (var r = 8; r < this.moduleCount - 8; r++) {
+if (this.modules[r][6] !== null) {
+continue;
+}
+this.modules[r][6] = (r % 2 === 0);
+}
+for (var c = 8; c < this.moduleCount - 8; c++) {
+if (this.modules[6][c] !== null) {
+continue;
+}
+this.modules[6][c] = (c % 2 === 0);
+}
+},
+setupPositionAdjustPattern : function() {
+var pos = QRUtil.getPatternPosition(this.typeNumber);
+for (var i = 0; i < pos.length; i++) {
+for (var j = 0; j < pos.length; j++) {
+var row = pos[i];
+var col = pos[j];
+if (this.modules[row][col] !== null) {
+continue;
+}
+for (var r = -2; r <= 2; r++) {
+for (var c = -2; c <= 2; c++) {
+if (Math.abs(r) === 2 ||
+Math.abs(c) === 2 ||
+(r === 0 && c === 0) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+}
+}
+},
+setupTypeNumber : function(test) {
+var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+var mod;
+for (var i = 0; i < 18; i++) {
+mod = (!test && ( (bits >> i) & 1) === 1);
+this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+}
+for (var x = 0; x < 18; x++) {
+mod = (!test && ( (bits >> x) & 1) === 1);
+this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+}
+},
+setupTypeInfo : function(test, maskPattern) {
+var data = (this.errorCorrectLevel << 3) | maskPattern;
+var bits = QRUtil.getBCHTypeInfo(data);
+var mod;
+for (var v = 0; v < 15; v++) {
+mod = (!test && ( (bits >> v) & 1) === 1);
+if (v < 6) {
+this.modules[v][8] = mod;
+} else if (v < 8) {
+this.modules[v + 1][8] = mod;
+} else {
+this.modules[this.moduleCount - 15 + v][8] = mod;
+}
+}
+for (var h = 0; h < 15; h++) {
+mod = (!test && ( (bits >> h) & 1) === 1);
+if (h < 8) {
+this.modules[8][this.moduleCount - h - 1] = mod;
+} else if (h < 9) {
+this.modules[8][15 - h - 1 + 1] = mod;
+} else {
+this.modules[8][15 - h - 1] = mod;
+}
+}
+this.modules[this.moduleCount - 8][8] = (!test);
+},
+mapData : function(data, maskPattern) {
+var inc = -1;
+var row = this.moduleCount - 1;
+var bitIndex = 7;
+var byteIndex = 0;
+for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+if (col === 6) col--;
+while (true) {
+for (var c = 0; c < 2; c++) {
+if (this.modules[row][col - c] === null) {
+var dark = false;
+if (byteIndex < data.length) {
+dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+}
+var mask = QRUtil.getMask(maskPattern, row, col - c);
+if (mask) {
+dark = !dark;
+}
+this.modules[row][col - c] = dark;
+bitIndex--;
+if (bitIndex === -1) {
+byteIndex++;
+bitIndex = 7;
+}
+}
+}
+row += inc;
+if (row < 0 || this.moduleCount <= row) {
+row -= inc;
+inc = -inc;
+break;
+}
+}
+}
+}
+};
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+var buffer = new QRBitBuffer();
+for (var i = 0; i < dataList.length; i++) {
+var data = dataList[i];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+var totalDataCount = 0;
+for (var x = 0; x < rsBlocks.length; x++) {
+totalDataCount += rsBlocks[x].dataCount;
+}
+if (buffer.getLengthInBits() > totalDataCount * 8) {
+throw new Error("code length overflow. (" +
+buffer.getLengthInBits() +
+">" +
+totalDataCount * 8 +
+")");
+}
+if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+buffer.put(0, 4);
+}
+while (buffer.getLengthInBits() % 8 !== 0) {
+buffer.putBit(false);
+}
+while (true) {
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD0, 8);
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD1, 8);
+}
+return QRCode.createBytes(buffer, rsBlocks);
+};
+QRCode.createBytes = function(buffer, rsBlocks) {
+var offset = 0;
+var maxDcCount = 0;
+var maxEcCount = 0;
+var dcdata = new Array(rsBlocks.length);
+var ecdata = new Array(rsBlocks.length);
+for (var r = 0; r < rsBlocks.length; r++) {
+var dcCount = rsBlocks[r].dataCount;
+var ecCount = rsBlocks[r].totalCount - dcCount;
+maxDcCount = Math.max(maxDcCount, dcCount);
+maxEcCount = Math.max(maxEcCount, ecCount);
+dcdata[r] = new Array(dcCount);
+for (var i = 0; i < dcdata[r].length; i++) {
+dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+}
+offset += dcCount;
+var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+var modPoly = rawPoly.mod(rsPoly);
+ecdata[r] = new Array(rsPoly.getLength() - 1);
+for (var x = 0; x < ecdata[r].length; x++) {
+var modIndex = x + modPoly.getLength() - ecdata[r].length;
+ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+}
+}
+var totalCodeCount = 0;
+for (var y = 0; y < rsBlocks.length; y++) {
+totalCodeCount += rsBlocks[y].totalCount;
+}
+var data = new Array(totalCodeCount);
+var index = 0;
+for (var z = 0; z < maxDcCount; z++) {
+for (var s = 0; s < rsBlocks.length; s++) {
+if (z < dcdata[s].length) {
+data[index++] = dcdata[s][z];
+}
+}
+}
+for (var xx = 0; xx < maxEcCount; xx++) {
+for (var t = 0; t < rsBlocks.length; t++) {
+if (xx < ecdata[t].length) {
+data[index++] = ecdata[t][xx];
+}
+}
+}
+return data;
+};
+module.exports = QRCode;
+};
+return req("index")})();
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mem={},ls={get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):(mem[k]||null)}catch(e){return mem[k]||null}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF={cam:'environment',res:'1080',eng:'auto',gap:100,zoom:1,torch:false,cont:false,guide:true,beep:true,vib:true,ecl:'M',size:512,mar:4,fg:'#000000',bg:'#ffffff',theme:'auto'};
+let S=Object.assign({},DEF,ls.get('qr.s')||{});const saveS=()=>ls.set('qr.s',S);
+let HIST=ls.get('qr.h')||[];const DEMO='https://sites.google.com/view/qene-fish';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const showErr=m=>$('#err').textContent=m,clearErr=()=>showErr('');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function applyTheme(){const r=document.documentElement;if(S.theme==='auto')delete r.dataset.theme;else r.dataset.theme=S.theme}
+
+/* ---- QR generate ---- */
+const mkQR=t=>{const q=new QRCodeLib(-1,{L:1,M:0,Q:3,H:2}[S.ecl]);q.addData(unescape(encodeURIComponent(t)));q.make();return q};
+function paint(cv,q,size,m,fg,bg){const n=q.getModuleCount(),px=Math.max(1,Math.floor(size/(n+2*m))),w=(n+2*m)*px;cv.width=cv.height=w;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,w);x.fillStyle=fg;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+m)*px,(r+m)*px,px,px)}
+const TY={text:['文字／網址',[['t','內容','ta','輸入文字或網址，例如 https://example.com']]],
+ wifi:['Wi-Fi',[['s','網路名稱（SSID）','in'],['p','密碼','in'],['e','加密方式','sel','WPA|WEP|nopass']]],
+ tel:['電話',[['n','電話號碼','in','tel']]],
+ mail:['Email',[['a','收件人','in','email'],['j','主旨','in'],['b','內容','ta']]]};
+let ty='text',curQ=null;
+const esc=s=>s.replace(/([\\;,:"])/g,'\\$1');
+const F=()=>Object.fromEntries($$('#fields [data-f]').map(e=>[e.dataset.f,e.value.trim()]));
+function compose(){const v=F();
+  if(ty==='text')return v.t;
+  if(ty==='wifi')return v.s?'WIFI:T:'+v.e+';S:'+esc(v.s)+';'+(v.e==='nopass'?'':'P:'+esc(v.p||'')+';')+';':'';
+  if(ty==='tel')return v.n?'tel:'+v.n.replace(/\s/g,''):'';
+  if(ty==='mail'){if(!v.a)return '';const q=[v.j&&'subject='+encodeURIComponent(v.j),v.b&&'body='+encodeURIComponent(v.b)].filter(Boolean).join('&');return 'mailto:'+v.a+(q?'?'+q:'')}return ''}
+function buildMake(){const c=$('#chips');Object.keys(TY).forEach(k=>{const b=document.createElement('button');b.className='g chip';b.dataset.t=k;b.textContent=TY[k][0];b.onclick=()=>{ty=k;buildFields();gen()};c.append(b)});buildFields()}
+function buildFields(){const f=$('#fields');f.textContent='';
+  TY[ty][1].forEach(([k,l,kind,ex])=>{const w=document.createElement('label');w.textContent=l;let e;
+    if(kind==='ta'){e=document.createElement('textarea');e.rows=4;e.placeholder=ex||''}
+    else if(kind==='sel'){e=document.createElement('select');ex.split('|').forEach(o=>{const p=document.createElement('option');p.value=p.textContent=o;e.append(p)})}
+    else{e=document.createElement('input');e.type='text';if(ex)e.inputMode=ex;e.autocomplete='off'}
+    e.dataset.f=k;e.addEventListener('input',gen);e.addEventListener('change',gen);w.append(e);f.append(w)});
+  $$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.t===ty))}
+const lumHex=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)};
+function gen(){const t=compose(),cv=$('#qc'),has=!!t;curQ=null;$('#gerr').textContent='';
+  $('#mk-empty').classList.toggle('hide',has);cv.classList.toggle('hide',!has);
+  $('#gsum').textContent='容錯 '+S.ecl+'・'+S.size+'px・邊距 '+S.mar+' 格';
+  if(!has){$$('.mkbtn').forEach(b=>b.disabled=true);return}
+  try{curQ=mkQR(t);paint(cv,curQ,S.size,S.mar,S.fg,S.bg);$$('.mkbtn').forEach(b=>b.disabled=false)}
+  catch(e){cv.classList.add('hide');$$('.mkbtn').forEach(b=>b.disabled=true);$('#gerr').textContent='內容太長，放不進一個 QR Code。請縮短內容，或把容錯等級調低。';return}
+  if(lumHex(S.fg)>=lumHex(S.bg))$('#gerr').textContent='前景色要比背景色深，否則很多掃描器讀不到。'}
+const blob=()=>new Promise(r=>$('#qc').toBlob(r,'image/png'));
+function dlBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('#dl').onclick=async()=>{const b=await blob();if(b)dlBlob(b,'qrcode.png')};
+$('#dsvg').onclick=()=>{if(!curQ)return;const n=curQ.getModuleCount(),m=S.mar;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(curQ.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+  const v=n+2*m;dlBlob(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+v+' '+v+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="'+S.bg+'"/><path d="'+d+'" fill="'+S.fg+'"/></svg>'],{type:'image/svg+xml'}),'qrcode.svg')};
+$('#shr').onclick=async()=>{try{const b=await blob(),f=new File([b],'qrcode.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast('此瀏覽器不支援分享圖片，請用下載')}catch(e){if(e.name!=='AbortError')toast('分享失敗，請改用下載')}};
+$('#cpi').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':await blob()})]);toast('已複製圖片')}catch(e){toast('此瀏覽器不支援複製圖片，請用下載')}};
+
+/* ---- guide HUD ---- */
+const HUD='<div class="hud" data-s="s"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><div class="sweep"></div><div class="xy"></div><svg viewBox="0 0 200 200"><circle class="r0" cx="100" cy="100" r="86"/><circle class="r1" cx="100" cy="100" r="86" pathLength="100"/><circle class="r2" cx="100" cy="100" r="30"/><g class="ar"><line x1="100" y1="30" x2="100" y2="56"/><path d="M100 24l-6-10h3.8V5h4.4v9H106z"/></g></svg><div class="dot"></div><div class="st"><b></b><span></span></div></div>';
+const cam=$('#cam'),vid=$('#vid'),ov=$('#ov'),pimg=$('#pimg');cam.insertAdjacentHTML('beforeend',HUD);const hd=$('#cam .hud');
+const T={vis:false,raf:0,ts:0,q:null,cur:null};
+function hud(o){const dx=o.dx||0,dy=o.dy||0;hd.dataset.s=o.s;hd.querySelector('b').textContent=o.t;hd.querySelector('span').textContent=o.m||'';
+  if(o.trk)T.vis=true;
+  else{T.vis=false;T.cur=null;
+  const d=hd.querySelector('.dot'),k=o.k||38,cw=cam.clientWidth||300,ch=cam.clientHeight||400,mx=22/cw*100,my=22/ch*100,
+    lx=Math.min(100-mx,Math.max(mx,50+dx*k)),ly=Math.min(100-my,Math.max(my,50+dy*k));
+  d.style.left=lx+'%';d.style.top=ly+'%';
+  const ar=hd.querySelector('.ar'),mg=Math.hypot(dx,dy);
+  if(mg>=.08){let a=Math.atan2(dx,-dy)*180/Math.PI;a+=360*Math.round(((hd._a||0)-a)/360);hd._a=a;ar.style.transform='rotate('+a.toFixed(1)+'deg)'}
+  ar.style.opacity=mg<.08?'0':''}
+  const xy=hd.querySelector('.xy');xy.textContent=o.xy||'';xy.style.display=o.xy?'block':'none';hd.querySelector('.r1').style.strokeDashoffset=100-(o.prog||0)}
+const HS={s:{s:'s',t:'搜尋中',m:'把 QR Code 放進畫面中央'}};
+
+/* ---- decode ---- */
+const JSQ=['https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];
+let jq=null,jfail=0;
+function loadJsQR(){if(window.jsQR)return Promise.resolve();if(jq)return jq;if(jfail&&Date.now()-jfail<8000)return Promise.reject(new Error('jsQR'));
+  jq=(async()=>{for(const u of JSQ){try{await new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});if(window.jsQR)return}catch(e){}}throw new Error('jsQR')})();
+  jq.catch(()=>{jq=null;jfail=Date.now()});return jq}
+const st={mode:'idle',on:false,stream:null,track:null,t:0,dt:[],det:null,dfail:0,mirror:false,tOn:false,t0:0,L:128,lt:0,tok:0,hold:0,lastOk:0};
+const cvs=document.createElement('canvas'),cx=cvs.getContext('2d',{willReadFrequently:true});
+const sm=document.createElement('canvas');sm.width=sm.height=16;const sx=sm.getContext('2d',{willReadFrequently:true});
+function lum(v){sx.drawImage(v,0,0,16,16);const d=sx.getImageData(0,0,16,16).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return s/256}
+async function decode(src,W,Hh,o){
+  if(st.det&&st.dfail<3){try{const r=await st.det.detect(src);st.dfail=0;const b=r[0];if(b&&b.rawValue)return{t:b.rawValue,p:(b.cornerPoints||[]).map(q=>[q.x,q.y])};if(!o.photo)return null}catch(e){st.dfail++}}
+  await loadJsQR();
+  for(const mx of o.photo?[1600,1000,2400]:[o.mx]){const k=Math.min(1,mx/Math.max(W,Hh)),w=Math.round(W*k),h=Math.round(Hh*k);cvs.width=w;cvs.height=h;cx.drawImage(src,0,0,w,h);
+    const d=cx.getImageData(0,0,w,h),r=jsQR(d.data,w,h,{inversionAttempts:o.photo?'attemptBoth':'dontInvert'});
+    if(r&&r.data){const L=r.location;return{t:r.data,p:[L.topLeftCorner,L.topRightCorner,L.bottomRightCorner,L.bottomLeftCorner].map(q=>[q.x/k,q.y/k])}}}
+  return null}
+function drawPoly(p,g,c1,c2){c1=c1||'#22d3a6';c2=c2||'rgba(34,211,166,.2)';const cw=cam.clientWidth,ch=cam.clientHeight,d=devicePixelRatio||1;ov.width=cw*d;ov.height=ch*d;const x=ov.getContext('2d');x.setTransform(d,0,0,d,0,0);
+  const s=(g.mode==='cover'?Math.max:Math.min)(cw/g.W,ch/g.H),ox=(cw-g.W*s)/2,oy=(ch-g.H*s)/2,q=p.map(([a,b])=>[(g.mirror?g.W-a:a)*s+ox,b*s+oy]);
+  x.lineJoin='round';x.lineWidth=4;x.strokeStyle=c1;x.fillStyle=c2;x.shadowColor=c1;x.shadowBlur=14;
+  x.beginPath();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();x.stroke();
+  const cX=q.reduce((a,v)=>a+v[0],0)/q.length,cY=q.reduce((a,v)=>a+v[1],0)/q.length;return[(cX/cw-.5)*2,(cY/ch-.5)*2]}
+/* 判斷 QR 是否完全落在大框（四個角落的取景框）內，並算出方向、大小、接近程度 */
+const HOLD_MS=1100,PAD=14;
+const dirTxt=(dx,dy)=>{const h=dx<-.15?'左':dx>.15?'右':'',v=dy<-.15?'上':dy>.15?'下':'';return h||v?'往'+h+v+'方移動':''};
+const polyArea=q=>Math.abs(q.reduce((a,p,i)=>{const n=q[(i+1)%q.length];return a+p[0]*n[1]-n[0]*p[1]},0))/2;
+function clipRect(q,x0,y0,x1,y1){let P=q;
+  for(const[a,b,sg]of[[0,x0,1],[0,x1,-1],[1,y0,1],[1,y1,-1]]){const o=[];
+    for(let i=0;i<P.length;i++){const c=P[i],v=P[(i+P.length-1)%P.length],ci=sg*(c[a]-b)>=0,vi=sg*(v[a]-b)>=0;
+      const X=()=>{const t=(b-v[a])/(c[a]-v[a]);return[v[0]+t*(c[0]-v[0]),v[1]+t*(c[1]-v[1])]};
+      if(ci){if(!vi)o.push(X());o.push(c)}else if(vi)o.push(X())}
+    P=o;if(!P.length)break}
+  return P}
+const NEED=2/3;
+function frameEval(r){const g=r.g;if(!g||!r.p||r.p.length<4)return{ok:true,dx:0,dy:0,rel:1,near:1,fr:1};
+  const cw=cam.clientWidth,ch=cam.clientHeight,s=Math.max(cw/g.W,ch/g.H),ox=(cw-g.W*s)/2,oy=(ch-g.H*s)/2,
+    q=r.p.map(([a,b])=>[(g.mirror?g.W-a:a)*s+ox,b*s+oy]),
+    qx=q.reduce((a,v)=>a+v[0],0)/q.length,qy=q.reduce((a,v)=>a+v[1],0)/q.length,
+    dx=(qx/cw-.5)*2,dy=(qy/ch-.5)*2,near=Math.max(0,1-Math.hypot(dx,dy)/1.3),
+    xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),sz=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),rel=sz/Math.min(cw,ch),
+    A=polyArea(q),fr=A>1?polyArea(clipRect(q,PAD,PAD,cw-PAD,ch-PAD))/A:0;
+  if(fr>=NEED)return{ok:true,dx,dy,rel,near,fr};
+  if(qx>PAD&&qx<cw-PAD&&qy>PAD&&qy<ch-PAD&&rel>.6)return{ok:false,dx:0,dy:0,rel,near,fr,t:'太近了',m:'請稍微拉遠一點'};
+  return{ok:false,dx,dy,rel,near,fr,t:'找到訊號',m:dirTxt(dx,dy)||'請把 QR Code 多放進大框一些'}}
+function xyOf(r,f){const g=r.g,n=r.p&&r.p.length;if(!g||n<4)return'';let px=r.p.reduce((a,v)=>a+v[0],0)/n,py=r.p.reduce((a,v)=>a+v[1],0)/n;if(g.mirror)px=g.W-px;
+  const sg=(v,m,p)=>(v<0?m:p)+Math.abs(v).toFixed(2);return'QR 座標  X '+Math.round(px)+' · Y '+Math.round(py)+'\n偏移  '+sg(f.dx,'←','→')+'  '+sg(f.dy,'↑','↓')+(f.fr!=null?'\n框內 '+Math.round(f.fr*100)+'%（需 67%）':'')}
+/* 即時追蹤：每個畫面影格都平滑地移動輪廓、圓點與箭頭（解碼只負責更新目標位置） */
+function trackSet(r){const g=r.g;if(!g||!r.p||r.p.length<4)return;
+  const cw=cam.clientWidth,ch=cam.clientHeight,s=Math.max(cw/g.W,ch/g.H),ox=(cw-g.W*s)/2,oy=(ch-g.H*s)/2;
+  T.q=r.p.map(([a,b])=>[(g.mirror?g.W-a:a)*s+ox,b*s+oy]);T.vis=true;
+  if(!T.raf){T.ts=0;T.raf=requestAnimationFrame(trkLoop)}}
+function trkStop(){T.vis=false;T.cur=null;if(T.raf){cancelAnimationFrame(T.raf);T.raf=0}}
+function trkLoop(ts){T.raf=0;if(!T.vis||!T.q||!st.on)return;
+  const dt=Math.min(64,ts-(T.ts||ts));T.ts=ts;const k=1-Math.exp(-dt/50);
+  if(!T.cur)T.cur=T.q.map(p=>p.slice());
+  T.cur.forEach((p,i)=>{p[0]+=(T.q[i][0]-p[0])*k;p[1]+=(T.q[i][1]-p[1])*k});
+  trkPaint(T.cur);T.raf=requestAnimationFrame(trkLoop)}
+function trkPaint(q){const cw=cam.clientWidth,ch=cam.clientHeight,d=devicePixelRatio||1,W=Math.round(cw*d),H=Math.round(ch*d);
+  if(ov.width!==W||ov.height!==H){ov.width=W;ov.height=H}
+  const x=ov.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,cw,ch);
+  x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#ffb020';x.fillStyle='rgba(255,176,32,.18)';x.shadowColor='#ffb020';x.shadowBlur=12;
+  x.beginPath();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();x.stroke();
+  const qx=q.reduce((a,v)=>a+v[0],0)/4,qy=q.reduce((a,v)=>a+v[1],0)/4,dx=(qx/cw-.5)*2,dy=(qy/ch-.5)*2,
+    dot=hd.querySelector('.dot'),ar=hd.querySelector('.ar'),mx=22/cw*100,my=22/ch*100,mg=Math.hypot(dx,dy);
+  dot.style.left=Math.min(100-mx,Math.max(mx,50+dx*50))+'%';dot.style.top=Math.min(100-my,Math.max(my,50+dy*50))+'%';
+  if(mg>=.08){let a=Math.atan2(dx,-dy)*180/Math.PI;a+=360*Math.round(((hd._a||0)-a)/360);hd._a=a;ar.style.transform='rotate('+a.toFixed(1)+'deg)'}
+  ar.style.opacity=mg<.08?'0':''}
+const clearOv=()=>ov.getContext('2d').clearRect(0,0,ov.width,ov.height);
+function fb(){if(S.vib&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  if(S.beep)try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
+
+/* ---- scanner ---- */
+function setMode(m){st.mode=m;cam.dataset.m=m;$('#go').classList.toggle('hide',m!=='idle');$('#stop').classList.toggle('hide',m==='idle')}
+function camMsg(e){const n=(e&&e.name)||'',ua=navigator.userAgent;let m='';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)m='這個環境沒有提供相機功能（通常是因為不是 https 網址、直接開本機檔案，或是在 App 內建瀏覽器／預覽視窗裡）。';
+  else if(!window.isSecureContext)m='目前不是 https 網址，瀏覽器會封鎖相機。';
+  else if(window.top!==window)m='此頁被嵌在別的頁面裡，相機常被封鎖。請用 Safari／Chrome 單獨開啟。';
+  else if(/FBAN|FBAV|Line\/|Instagram|MicroMessenger/i.test(ua))m='你在 App 內建瀏覽器，相機常被封鎖。請改用 Safari／Chrome 開啟。';
+  else if(n==='NotAllowedError'||n==='SecurityError')m='相機權限被拒絕。iPhone：設定 > App > Safari > 相機 改成詢問或允許，或點網址列的「aA」>「網站設定」>「相機」。';
+  else if(n==='NotFoundError')m='找不到相機。';else if(n==='NotReadableError')m='相機被其他 App 佔用，請關閉後再試。';
+  return (m||'無法開啟相機。')+'（錯誤：'+(n||'未知')+'）你仍可使用「選相片／拍照掃描」，不需要相機權限。'}
+function stopCam(){st.tok++;st.on=false;st.hold=0;trkStop();if(st.dr){cancelAnimationFrame(st.dr);st.dr=0}clearTimeout(st.t);st.dt.forEach(clearTimeout);st.dt=[];
+  if(st.stream){st.stream.getTracks().forEach(t=>t.stop());st.stream=null}st.track=null;st.tOn=false;vid.pause();vid.srcObject=null;vid.style.transform='';
+  clearOv();setMode('idle');$('#torch').classList.add('hide');$('#torch').classList.remove('on');$('#diag').textContent='';hud(HS.s)}
+async function startCam(){stopCam();clearErr();const tok=st.tok;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){showErr(camMsg());return}
+  const fm=S.cam==='user'?'user':{ideal:'environment'},R={480:[640,480],720:[1280,720],1080:[1920,1080]}[S.res],tries=[];
+  if(R)tries.push({facingMode:fm,width:{ideal:R[0]},height:{ideal:R[1]}});tries.push({facingMode:fm});tries.push(true);
+  let s=null,le=null;for(const v of tries){try{s=await navigator.mediaDevices.getUserMedia({video:v,audio:false});break}catch(e){le=e;if(e.name==='NotAllowedError'||e.name==='SecurityError')break}}
+  if(tok!==st.tok){if(s)s.getTracks().forEach(t=>t.stop());return}
+  if(!s){showErr(camMsg(le));return}
+  st.stream=s;st.track=s.getVideoTracks()[0];const set=st.track.getSettings?st.track.getSettings():{};
+  st.mirror=set.facingMode==='user'||(S.cam==='user'&&!set.facingMode);vid.style.transform=st.mirror?'scaleX(-1)':'';
+  vid.srcObject=s;setMode('live');hud(HS.s);try{await vid.play()}catch(e){}
+  const cap=st.track.getCapabilities?st.track.getCapabilities():{};
+  if(cap.focusMode&&cap.focusMode.includes('continuous'))st.track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  if(cap.torch){$('#torch').classList.remove('hide');st.tOn=!!S.torch;$('#torch').classList.toggle('on',st.tOn);if(st.tOn)setTorch()}
+  if(cap.zoom&&S.zoom>1)try{await st.track.applyConstraints({advanced:[{zoom:Math.min(S.zoom,cap.zoom.max)}]})}catch(e){}
+  st.det=null;st.dfail=0;
+  if(S.eng!=='jsqr'&&'BarcodeDetector' in window){try{if((await BarcodeDetector.getSupportedFormats()).includes('qr_code'))st.det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+  if(!st.det)loadJsQR().catch(()=>showErr('掃描元件（jsQR）載入失敗，請檢查網路；或改用「選相片／拍照掃描」。'));
+  if(tok!==st.tok)return;st.on=true;st.t0=Date.now();tick()}
+function setTorch(){st.track&&st.track.applyConstraints({advanced:[{torch:st.tOn}]}).catch(()=>{})}
+$('#torch').onclick=()=>{st.tOn=!st.tOn;setTorch();$('#torch').classList.toggle('on',st.tOn)};
+/* 判斷一個影格：真實相機與示範共用同一套邏輯。回傳 true 代表掃描完成 */
+function judge(r,now){
+  if(r&&r.t){const f=frameEval(r);
+    if(f.ok){st.lastOk=now;if(!st.hold)st.hold=now;
+      const fr=Math.min(1,(now-st.hold)/HOLD_MS);
+      if(fr>=1){st.hold=0;return true}
+      trackSet(r);const xy=xyOf(r,f);
+      hud(fr<.5?{s:'n',t:'對準中',m:f.rel<.3?'再靠近一點':'慢慢對準，保持穩定',dx:f.dx,dy:f.dy,k:50,trk:1,xy,prog:35+fr*65}
+               :{s:'n',t:'保持穩定',m:'即將完成',dx:f.dx,dy:f.dy,k:50,trk:1,xy,prog:35+fr*65});
+      return false}
+    if(st.hold&&now-st.lastOk>300)st.hold=0;
+    trackSet(r);hud({s:'n',t:f.t,m:f.m,dx:f.dx,dy:f.dy,k:50,trk:1,xy:xyOf(r,f),prog:Math.round(f.near*30)});
+    return false}
+  if(st.hold&&now-st.lastOk>300)st.hold=0;
+  trkStop();clearOv();const e=(now-st.t0)/1000;
+  hud({s:'s',t:'搜尋中',m:e<4?'把 QR Code 放進畫面中央':st.L<60?'光線太暗，請開手電筒或調亮螢幕':e<10?'請再靠近或拉遠一點，保持穩定':'還是掃不到？到設定調高解析度，或用「選相片掃描」'});
+  return false}
+async function tick(){if(!st.on)return;let r=null;
+  try{const W=vid.videoWidth,Hh=vid.videoHeight;
+    if(W&&!vid.paused){if(Date.now()-st.lt>1000){st.lt=Date.now();st.L=lum(vid);$('#diag').textContent=W+'×'+Hh+' · '+(st.det&&st.dfail<3?'內建解碼':'jsQR 解碼')}
+      r=await decode(vid,W,Hh,{mx:1280});if(r)r.g={W,H:Hh,mode:'cover',mirror:st.mirror}}}catch(e){}
+  if(!st.on)return;
+  if(judge(r&&r.t?r:null,Date.now())){found(r);return}
+  st.t=setTimeout(tick,S.gap)}
+function coordOf(r,dx,dy){const g=r.g,n=r.p&&r.p.length;if(!g||n<4)return null;let x=r.p.reduce((a,v)=>a+v[0],0)/n,y=r.p.reduce((a,v)=>a+v[1],0)/n;if(g.mirror)x=g.W-x;
+  return{x:Math.round(x),y:Math.round(y),W:g.W,H:g.H,dx:+dx.toFixed(2),dy:+dy.toFixed(2)}}
+const xyTxt=c=>c?'座標 X '+c.x+' · Y '+c.y+'（影像 '+c.W+'×'+c.H+'）':'';
+function found(r){st.on=false;clearTimeout(st.t);trkStop();let dx=0,dy=0;
+  if(r.g&&r.p.length>=4)try{[dx,dy]=drawPoly(r.p,r.g)}catch(e){}
+  hud({s:'k',t:'已連線',m:'讀取成功',prog:100,dx,dy,k:50});fb();if(st.mode==='live')vid.pause();
+  const xy=coordOf(r,dx,dy);
+  if(st.mode==='demo')showRes(r.t,'示範（這是示範資料，沒有存入紀錄）',xy);
+  else{HIST.unshift({t:r.t,ts:Date.now(),xy});HIST=HIST.slice(0,30);ls.set('qr.h',HIST);histR();showRes(r.t,0,xy)}
+  if(S.cont&&st.mode==='live')st.t=setTimeout(resume,2400)}
+function resume(){if(st.mode!=='live'||!st.stream)return;trkStop();clearOv();vid.play().catch(()=>{});st.hold=0;st.on=true;st.t0=Date.now();hud(HS.s);tick()}
+async function scanPhoto(f){stopCam();clearErr();setMode('photo');const u=URL.createObjectURL(f),tok=st.tok;pimg.src=u;hud({s:'s',t:'解析照片中',m:'請稍候'});
+  try{await pimg.decode();await sleep(900);if(tok!==st.tok)return;const W=pimg.naturalWidth,Hh=pimg.naturalHeight,r=await decode(pimg,W,Hh,{photo:true});if(tok!==st.tok)return;
+    if(r&&r.t){r.g={W,H:Hh,mode:'contain',mirror:false};found(r)}
+    else{hud({s:'n',t:'找不到 QR Code',m:'請拍清楚，讓 QR Code 佔畫面大部分'});showErr('照片中找不到 QR Code。請拍清楚、不要反光，再試一次。')}}
+  catch(e){if(tok===st.tok){hud({s:'n',t:'解析失敗',m:''});showErr(e&&e.message==='jsQR'?'掃描元件（jsQR）載入失敗，請檢查網路後再試。':'讀不到這張圖片，請換一張。')}}
+  finally{setTimeout(()=>URL.revokeObjectURL(u),30000)}}
+function demo(){stopCam();clearErr();const q=mkQR(DEMO),dq=$('#dq');paint(dq,q,320,2,'#000','#fff');setMode('demo');
+  const n=q.getModuleCount(),pad=(n+4)/n,tok=st.tok,T0=Date.now();let fz=null;
+  st.on=true;st.t0=T0;st.L=128;st.hold=0;dq.style.transition='none';dq.style.height='auto';
+  const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+  /* 模擬「手機慢慢靠近 QR Code」：1.4 秒後從左下角進入畫面，滑向中央並變大，帶一點手抖 */
+  const pose=(t,cw,ch)=>{const u=ease((t-1.4)/2.4),wx=Math.sin(t*2.3)*1.6,wy=Math.cos(t*1.7)*1.6;
+    return{vis:t>=1.4,cx:cw*(-.07+.57*u)+wx,cy:ch*(.8-.31*u)+wy,sz:cw*(.2+.22*u),a:-9+9*u+Math.sin(t*1.3)*1.2}};
+  const quad=p=>{const a=p.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),h=p.sz/2;return[[-h,-h],[h,-h],[h,h],[-h,h]].map(([x,y])=>[p.cx+x*c-y*s,p.cy+x*s+y*c])};
+  const draw=()=>{if(st.mode!=='demo'||tok!==st.tok)return;
+    const cw=cam.clientWidth,ch=cam.clientHeight,p=pose(fz!=null?fz:(Date.now()-T0)/1000,cw,ch);
+    dq.style.opacity=p.vis?1:0;dq.style.width=p.sz*pad+'px';dq.style.left=p.cx+'px';dq.style.top=p.cy+'px';dq.style.transform='translate(-50%,-50%) rotate('+p.a+'deg)';
+    st.dr=requestAnimationFrame(draw)};
+  const step=()=>{if(st.mode!=='demo'||tok!==st.tok||!st.on)return;
+    const cw=cam.clientWidth,ch=cam.clientHeight;
+    if(cw&&ch){const t=(Date.now()-T0)/1000,p=pose(t,cw,ch),r=p.vis?{t:DEMO,g:{W:cw,H:ch,mode:'cover',mirror:false},p:quad(p)}:null;
+      if(judge(r,Date.now())){fz=t;found(r);return}}
+    st.t=setTimeout(step,90+Math.random()*40)};
+  hud(HS.s);draw();step()}
+
+/* ---- result & history ---- */
+const kind=t=>/^https?:\/\//i.test(t)?'網址':/^WIFI:/i.test(t)?'Wi-Fi 設定':/^tel:/i.test(t)?'電話':/^mailto:/i.test(t)?'Email':/^geo:/i.test(t)?'位置':/^BEGIN:VCARD/i.test(t)?'名片':'文字';
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');toast('已複製')}catch(e2){toast('複製失敗')}a.remove()}}
+function showRes(t,lb,xy){const c=$('#res');c.classList.remove('hide');$('#rk').textContent=(lb||kind(t))+(xy?'・'+xyTxt(xy):'');$('#rt').textContent=t;const a=$('#ra');a.textContent='';
+  const B=(n,f)=>{const b=document.createElement('button');b.textContent=n;b.className='g';b.onclick=f;a.append(b)};
+  if(/^https?:\/\//i.test(t)){const l=document.createElement('a');l.href=t;l.target='_blank';l.rel='noopener noreferrer';l.textContent='開啟連結';l.className='btn';a.append(l)}
+  B('複製',()=>copy(t));if(navigator.share)B('分享',()=>navigator.share({text:t}).catch(()=>{}));
+  B('用這個產生 QR',()=>{ty='text';buildFields();$('#fields [data-f=t]').value=t;location.hash='#make'});
+  if(st.mode==='live'&&!st.on)B('再掃一次',resume);
+  c.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function histR(){const b=$('#hist');b.textContent='';if(!HIST.length){const p=document.createElement('p');p.className='mute';p.textContent='還沒有紀錄';b.append(p);return}
+  HIST.forEach(x=>{const d=document.createElement('button');d.className='hi';d.textContent=x.t.slice(0,90);const s=document.createElement('small');s.textContent=kind(x.t)+'・'+new Date(x.ts).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+(x.xy?'・X '+x.xy.x+' Y '+x.xy.y:'');d.append(s);d.onclick=()=>showRes(x.t,0,x.xy);b.append(d)})}
+const clrH=()=>{HIST=[];ls.set('qr.h',HIST);histR();$('#res').classList.add('hide');toast('已清除掃描紀錄')};
+
+/* ---- settings ---- */
+const SET=[['h','相機與掃描'],['cam','鏡頭','sel',[['environment','後鏡頭'],['user','前鏡頭']]],
+['res','解析度（QR 很密時選高一點）','sel',[['auto','自動'],['480','480p'],['720','720p'],['1080','1080p']]],
+['eng','解碼引擎','sel',[['auto','自動（優先內建）'],['jsqr','jsQR（相容性高）']]],
+['gap','掃描間隔（毫秒）','rng',[40,500,20]],['zoom','縮放倍率（需裝置支援）','rng',[1,4,.5]],['torch','掃描時自動開手電筒','sw'],['cont','掃到後自動繼續掃描','sw'],
+['h','回饋與動畫'],['guide','衛星連線風格的引導動畫','sw'],['beep','成功提示音','sw'],['vib','成功震動','sw'],
+['h','產生 QR Code'],['ecl','容錯等級（L 圖案最稀疏）','sel',[['L','L 低'],['M','M 中'],['Q','Q 較高'],['H','H 高']]],
+['size','圖片大小（像素）','sel',[[256,'256'],[512,'512'],[1024,'1024']]],['mar','邊距（格）','rng',[0,8,1]],['fg','前景色','col'],['bg','背景色','col'],
+['h','外觀'],['theme','主題','sel',[['auto','跟隨系統'],['light','淺色'],['dark','深色']]]];
+function after(k){if(k==='theme')applyTheme();if(k==='guide')cam.classList.toggle('noguide',!S.guide);if(['ecl','size','mar','fg','bg'].includes(k))gen()}
+function buildSet(){const b=$('#setbox');SET.forEach(([k,l,t,o])=>{
+  if(k==='h'){const h=document.createElement('h3');h.textContent=l;b.append(h);return}
+  const r=document.createElement('div');r.className='srow';const lb=document.createElement('label');lb.textContent=l;lb.htmlFor='s_'+k;let e;
+  if(t==='sel'){e=document.createElement('select');o.forEach(([v,n])=>{const p=document.createElement('option');p.value=v;p.textContent=n;e.append(p)})}
+  else{e=document.createElement('input');e.type=t==='sw'?'checkbox':t==='rng'?'range':'color';if(t==='sw')e.className='sw';if(t==='rng'){e.min=o[0];e.max=o[1];e.step=o[2]}}
+  e.id='s_'+k;const out=document.createElement('span');out.className='mute';out.id='o_'+k;
+  e.addEventListener('input',()=>{S[k]=t==='sw'?e.checked:typeof DEF[k]==='number'?+e.value:e.value;if(t==='rng')out.textContent=S[k];saveS();after(k)});
+  if(t==='rng')lb.append(' ',out);r.append(lb,e);b.append(r)});syncSet()}
+function syncSet(){SET.forEach(([k,,t])=>{if(k==='h')return;const e=$('#s_'+k);if(t==='sw')e.checked=!!S[k];else e.value=S[k];const o=$('#o_'+k);if(o)o.textContent=S[k]})}
+function diag(){const b=$('#diagbox');b.textContent='';
+  [['https 安全環境',window.isSecureContext,'相機與複製功能需要 https；本機檔案或 http 會被擋。'],
+   ['相機功能',!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),'這個環境沒有提供相機。仍可用「選相片掃描」。'],
+   ['未被嵌在別的頁面裡',window.top===window,'預覽視窗或 App 內嵌頁面常封鎖相機，請用瀏覽器單獨開啟。'],
+   ['內建 QR 解碼',('BarcodeDetector' in window),'沒有也沒關係，會改用 jsQR（iPhone 的 Safari 就是這樣）。'],
+   ['jsQR 解碼元件',!!window.jsQR,'尚未載入；掃描或選相片時會自動載入，需要連網。']].forEach(([n,ok,h])=>{
+    const d=document.createElement('div');d.className='dg';const i=document.createElement('i');i.textContent=ok?'✅':'⚠️';const s=document.createElement('span');s.textContent=n+(ok?'':'：'+h);d.append(i,s);b.append(d)})}
+
+/* ---- wiring & routing ---- */
+const VIEWS=['scan','make','prefs'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'scan';
+  VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('hide',x!==v);$('#t-'+x).classList.toggle('on',x===v)});
+  if(v!=='scan')stopCam();if(v==='prefs')diag();if(v==='make')gen();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.mode==='live')stopCam()});
+addEventListener('pagehide',stopCam);
+$('#go').onclick=startCam;$('#stop').onclick=stopCam;$('#demo').onclick=demo;$('#demo2').onclick=()=>{location.hash='#scan';setTimeout(demo,80)};
+$('#flip').onclick=()=>{S.cam=S.cam==='user'?'environment':'user';saveS();syncSet();toast(S.cam==='user'?'前鏡頭':'後鏡頭');if(st.mode==='live')startCam()};
+$('#photo').onclick=()=>$('#pf').click();$('#pf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scanPhoto(f)};
+$('#hclr').onclick=clrH;$('#hclr2').onclick=clrH;
+$('#rst').onclick=()=>{S=Object.assign({},DEF);saveS();syncSet();applyTheme();cam.classList.toggle('noguide',!S.guide);gen();toast('已重置設定')};
+applyTheme();cam.classList.toggle('noguide',!S.guide);buildSet();buildMake();histR();setMode('idle');hud(HS.s);route();
+if(!('BarcodeDetector' in window))loadJsQR().catch(()=>{});
+</script>
+</body>
+</html>
